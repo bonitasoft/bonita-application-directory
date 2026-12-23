@@ -15,6 +15,10 @@ on:
         type: boolean
         default: false
         description: To indicate that the current build is for a release (it will publish artifacts as well).
+      public-release:
+        type: boolean
+        default: true
+        description: To publish a release outside the Bonita Artifact Repository (GitHub release assets, redirect table). Set to false for a release that must stay internal.
 
     secrets:
       BONITA_CI_PAT:
@@ -60,7 +64,7 @@ jobs:
         run: ./mvnw -ntp deploy -Prelease -DaltDeploymentRepository=staging::${{ vars.STAGING_REPOSITORY_URL }}
 
       - name: Upload BOS to the Github release
-        if: ${{ inputs.release }}
+        if: ${{ inputs.release && inputs.public-release }}
         env:
           GH_TOKEN: ${{ secrets.BONITA_CI_PAT }}
         run: gh release upload ${{ inputs.ref }} ./target/bonita-application-directory-${{ inputs.ref }}.bos --repo bonitasoft/bonita-application-directory
